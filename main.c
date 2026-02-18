@@ -3,6 +3,8 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <math.h>
+#include <ctype.h>
+#include <string.h>
 #include "../Challenge2/xorHelper.c"
 
 
@@ -68,7 +70,7 @@ double englishFrequency[256] = {
 };*/
 
 uint8_t* createSingleByteHexString(uint8_t x,int rawStringToBreakLength){
-    uint8_t* result = malloc((size_t)rawStringToBreakLength);
+    uint8_t* result = calloc((size_t)rawStringToBreakLength+1, sizeof(uint8_t));
     for(int i=0;i<rawStringToBreakLength;i++){
         result[i] = x;
     }
@@ -112,71 +114,41 @@ size_t MAX_BYTE_SYMBOLS = 256;
 int main(int argc, char* argv[]){
 
     double* englishFrequency = calloc(MAX_BYTE_SYMBOLS, sizeof(double));
-    englishFrequency['a'] = 0.08167;
-    englishFrequency['b'] = 0.01492;
-    englishFrequency['c'] = 0.02782;
-    englishFrequency['d'] = 0.04253;
-    englishFrequency['e'] = 0.12702;
-    englishFrequency['f'] = 0.02228;
-    englishFrequency['g'] = 0.02015;
-    englishFrequency['h'] = 0.06094;
-    englishFrequency['i'] = 0.06966;
-    englishFrequency['j'] = 0.00153;
-    englishFrequency['k'] = 0.00772;
-    englishFrequency['l'] = 0.04025;
-    englishFrequency['m'] = 0.02406;
-    englishFrequency['n'] = 0.06749;
-    englishFrequency['o'] = 0.07507;
-    englishFrequency['p'] = 0.01929;
-    englishFrequency['q'] = 0.00095;
-    englishFrequency['r'] = 0.05987;
-    englishFrequency['s'] = 0.06327;
-    englishFrequency['t'] = 0.09056;
-    englishFrequency['u'] = 0.02758;
-    englishFrequency['v'] = 0.00978;
-    englishFrequency['w'] = 0.02360;
-    englishFrequency['x'] = 0.00150;
-    englishFrequency['y'] = 0.01974;
-    englishFrequency['z'] = 0.00074;
-    englishFrequency[' '] = 0.18200;
-    testEnglishFrequency(englishFrequency);
-    /*englishFrequency['a']=0.0812;
-    englishFrequency['b']=0.0149;
-    englishFrequency['c']=0.0271;
-    englishFrequency['d']=0.0432;
-    englishFrequency['e']=0.1202;
-    englishFrequency['f']=0.023;
-    englishFrequency['g']=0.0203;
-    englishFrequency['h']=0.0592;
-    englishFrequency['i']=0.0731;
-    englishFrequency['j']=0.001;
-    englishFrequency['k']=0.0069;
-    englishFrequency['l']=0.0398;
-    englishFrequency['m']=0.0261;
-    englishFrequency['n']=0.0695;
-    englishFrequency['o']=0.0768;
-    englishFrequency['p']=0.0182;
-    englishFrequency['q']=0.0011;
-    englishFrequency['r']=0.0602;
-    englishFrequency['s']=0.0628;
-    englishFrequency['t']=0.091;
-    englishFrequency['u']=0.0288;
-    englishFrequency['v']=0.0111;
-    englishFrequency['w']=0.0209;
-    englishFrequency['x']=0.0017;
-    englishFrequency['y']=0.0211;
-    englishFrequency['z']=0.0007;*/
+    englishFrequency['a']=0.0651738; 
+    englishFrequency['b']=0.0124248; 
+    englishFrequency['c']=0.0217339; 
+    englishFrequency['d']=0.0349835; 
+    englishFrequency['e']=0.1041442; 
+    englishFrequency['f']=0.0197881; 
+    englishFrequency['g']=0.0158610;
+    englishFrequency['h']=0.0492888; 
+    englishFrequency['i']=0.0558094; 
+    englishFrequency['j']=0.0009033; 
+    englishFrequency['k']=0.0050529; 
+    englishFrequency['l']=0.0331490; 
+    englishFrequency['m']=0.0202124; 
+    englishFrequency['n']=0.0564513;
+    englishFrequency['o']=0.0596302; 
+    englishFrequency['p']=0.0137645; 
+    englishFrequency['q']=0.0008606; 
+    englishFrequency['r']=0.0497563; 
+    englishFrequency['s']=0.0515760; 
+    englishFrequency['t']=0.0729357; 
+    englishFrequency['u']=0.0225134;
+    englishFrequency['v']=0.0082903; 
+    englishFrequency['w']=0.0171272; 
+    englishFrequency['x']=0.0013692; 
+    englishFrequency['y']=0.0145984; 
+    englishFrequency['z']=0.0007836; 
+    englishFrequency[' ']=0.1918182;
 
     if(argc < 2){
         printf("Must pass one argument\n");
         exit(EXIT_SUCCESS);
     }
 
-    /*uint8_t* hexStringToBreak = argv[1];
-    size_t hexStringToBreakLength = 0;
-    for(int i =0;hexStringToBreak[i] != '\0'; i++){
-        hexStringToBreakLength++;
-    }
+    uint8_t* hexStringToBreak = argv[1];
+    size_t hexStringToBreakLength = strlen(argv[1]);
     
     double selectedTotalDiff = INFINITY;
     int xorByte = 0;
@@ -192,12 +164,16 @@ int main(int argc, char* argv[]){
 
         int* characterCount = calloc(MAX_BYTE_SYMBOLS, sizeof(int));
         for(int i =0;i<hexStringToBreakLength/2;i++){
-            characterCount[(unsigned char)rawXoredString[i]]++;
+            uint8_t character = rawXoredString[i];
+            if( character >= 'A' && character <= 'Z'){
+                character = tolower(character);
+            }
+            characterCount[character]++;
         }
+        // Until here it counts the characters appearances correctly
 
         double currentTotalDiff = 0;
         for(int i=0;i<MAX_BYTE_SYMBOLS;i++){
-            //char englishCharacter = englishCharacters[i];
             double diff = fabs(((double)characterCount[i]/(hexStringToBreakLength/2)) - englishFrequency[i]);
             currentTotalDiff+=diff;
         }
@@ -213,8 +189,8 @@ int main(int argc, char* argv[]){
     printf("selectedTotalDiff: %f\n",selectedTotalDiff);
     printf("xorByte: %i\n",xorByte);
     uint8_t* singleByteString = createSingleByteHexString(xorByte, hexStringToBreakLength/2);
-    uint8_t* rawResultString = malloc(hexStringToBreakLength/2);
+    uint8_t* rawResultString = calloc((hexStringToBreakLength/2)+1, sizeof(uint8_t));
     xorAgainstEncodedString(hexStringToBreak,singleByteString, &rawResultString);
-    printf("rawResultString: %s\n", rawResultString);*/
+    printf("rawResultString: %s\n", rawResultString);
     return 0;
 }
