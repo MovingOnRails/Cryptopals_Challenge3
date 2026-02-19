@@ -165,11 +165,11 @@ int main(int argc, char* argv[]){
         }
 
         xorAgainstEncodedString_rawStrings(rawStringToBreak,singleByteRawString, rawXoredString, rawStringToBreakLength);
-        printf("--------------x: %c---------------\n",x);
+        /*printf("--------------x: %c ---------------\n",x);
         for(int i=0;i<rawStringToBreakLength;i++){
             printf("%c",rawXoredString[i]);
         }
-        printf("\n");
+        printf("\n");*/
         
 
         int* characterCount = calloc(MAX_BYTE_SYMBOLS, sizeof(int));
@@ -196,13 +196,14 @@ int main(int argc, char* argv[]){
         free(singleByteRawString);
         free(characterCount);
     }
-    free(englishFrequency);
     printf("selectedTotalDiff: %f\n",selectedTotalDiff);
     printf("xorByte: %i\n",xorByte);
-    uint8_t* singleByteRawString = createSingleByteRawString(xorByte, rawStringToBreakLength/2);
+    uint8_t* singleByteRawString = createSingleByteRawString(xorByte, rawStringToBreakLength);
     uint8_t* rawResultString = calloc((rawStringToBreakLength)+1, sizeof(uint8_t));
     xorAgainstEncodedString_rawStrings(rawStringToBreak,singleByteRawString, rawResultString, rawStringToBreakLength);
     printf("rawResultString: %s\n", rawResultString);
     free(rawStringToBreak);
+    free(rawResultString);
+    free(englishFrequency);
     return 0;
 }
