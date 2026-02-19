@@ -69,7 +69,7 @@ double englishFrequency[256] = {
     ['z']=0.0007,
 };*/
 
-uint8_t* createSingleByteHexString(uint8_t x,int rawStringToBreakLength){
+uint8_t* createSingleByteRawString(uint8_t x,int rawStringToBreakLength){
     uint8_t* result = calloc((size_t)rawStringToBreakLength+1, sizeof(uint8_t));
     for(int i=0;i<rawStringToBreakLength;i++){
         result[i] = x;
@@ -149,18 +149,28 @@ int main(int argc, char* argv[]){
 
     uint8_t* hexStringToBreak = argv[1];
     size_t hexStringToBreakLength = strlen(argv[1]);
+    int rawStringToBreakLength = hexStringToBreakLength/2;
+
+    uint8_t* rawStringToBreak = calloc(rawStringToBreakLength+1, sizeof(uint8_t));
+    hexStringToRawString(hexStringToBreak, rawStringToBreak);
     
     double selectedTotalDiff = INFINITY;
     int xorByte = 0;
     for(int x=0;x<256;x++){
-        uint8_t* singleByteString = createSingleByteHexString(x, hexStringToBreakLength/2);
-        uint8_t* rawXoredString = calloc((hexStringToBreakLength/2)+1,sizeof(uint8_t));
-        if (singleByteString == NULL || rawXoredString == NULL) {
+        uint8_t* singleByteRawString = createSingleByteRawString(x, hexStringToBreakLength/2);
+        uint8_t* rawXoredString = calloc(rawStringToBreakLength+1,sizeof(uint8_t));
+        if (singleByteRawString == NULL || rawXoredString == NULL) {
             perror("malloc failed");
             exit(EXIT_FAILURE);
         }
-        xorAgainstEncodedString(hexStringToBreak,singleByteString, &rawXoredString);
 
+        xorAgainstEncodedString_rawStrings(rawStringToBreak,singleByteRawString, rawXoredString, rawStringToBreakLength);
+        printf("--------------x: %c---------------\n",x);
+        for(int i=0;i<rawStringToBreakLength;i++){
+            printf("%c",rawXoredString[i]);
+        }
+        printf("\n");
+        
 
         int* characterCount = calloc(MAX_BYTE_SYMBOLS, sizeof(int));
         for(int i =0;i<hexStringToBreakLength/2;i++){
@@ -171,6 +181,7 @@ int main(int argc, char* argv[]){
             characterCount[character]++;
         }
         // Until here it counts the characters appearances correctly
+        // Memmory is being modified if I printf 
 
         double currentTotalDiff = 0;
         for(int i=0;i<MAX_BYTE_SYMBOLS;i++){
@@ -182,15 +193,16 @@ int main(int argc, char* argv[]){
             xorByte = x;
         }
         free(rawXoredString);
-        free(singleByteString);
+        free(singleByteRawString);
         free(characterCount);
     }
     free(englishFrequency);
     printf("selectedTotalDiff: %f\n",selectedTotalDiff);
     printf("xorByte: %i\n",xorByte);
-    uint8_t* singleByteString = createSingleByteHexString(xorByte, hexStringToBreakLength/2);
-    uint8_t* rawResultString = calloc((hexStringToBreakLength/2)+1, sizeof(uint8_t));
-    xorAgainstEncodedString(hexStringToBreak,singleByteString, &rawResultString);
+    uint8_t* singleByteRawString = createSingleByteRawString(xorByte, rawStringToBreakLength/2);
+    uint8_t* rawResultString = calloc((rawStringToBreakLength)+1, sizeof(uint8_t));
+    xorAgainstEncodedString_rawStrings(rawStringToBreak,singleByteRawString, rawResultString, rawStringToBreakLength);
     printf("rawResultString: %s\n", rawResultString);
+    free(rawStringToBreak);
     return 0;
 }
