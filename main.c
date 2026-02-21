@@ -141,7 +141,7 @@ double englishFrequency[256] = {
     [' ']=0.1918182
 };
 
-char singleByteXOR_getMostProbableRawByte(uint8_t* hexStringToBreak){
+char singleByteXOR_getMostProbableRawByte_fromHex(uint8_t* hexStringToBreak){
 
     size_t hexStringToBreakLength = strlen(hexStringToBreak);
     int rawStringToBreakLength = hexStringToBreakLength/2;
@@ -192,5 +192,52 @@ char singleByteXOR_getMostProbableRawByte(uint8_t* hexStringToBreak){
         free(characterCount);
     }
     free(rawStringToBreak);
+    return xorByte;
+}
+
+char singleByteXOR_getMostProbableRawByte_fromRaw(uint8_t* rawStringToBreak, int rawStringToBreakLength){
+    
+    double selectedTotalDiff = INFINITY;
+    int xorByte = 0;
+    for(int x=0;x<256;x++){
+        uint8_t* singleByteRawString = createSingleByteRawString(x, rawStringToBreakLength);
+        uint8_t* rawXoredString = calloc(rawStringToBreakLength+1,sizeof(uint8_t));
+        if (singleByteRawString == NULL || rawXoredString == NULL) {
+            perror("malloc failed");
+            exit(EXIT_FAILURE);
+        }
+
+        xorAgainstEncodedString_rawStrings(rawStringToBreak,singleByteRawString, rawXoredString, rawStringToBreakLength);
+        /*printf("--------------x: %c ---------------\n",x);
+        for(int i=0;i<rawStringToBreakLength;i++){
+            printf("%c",rawXoredString[i]);
+        }
+        printf("\n");*/
+        
+
+        int* characterCount = calloc(MAX_BYTE_SYMBOLS, sizeof(int));
+        for(int i =0;i<rawStringToBreakLength;i++){
+            uint8_t character = rawXoredString[i];
+            if( character >= 'A' && character <= 'Z'){
+                character = tolower(character);
+            }
+            characterCount[character]++;
+        }
+        // Until here it counts the characters appearances correctly
+        // Memmory is being modified if I printf 
+
+        double currentTotalDiff = 0;
+        for(int i=0;i<MAX_BYTE_SYMBOLS;i++){
+            double diff = fabs(((double)characterCount[i]/(rawStringToBreakLength)) - englishFrequency[i]);
+            currentTotalDiff+=diff;
+        }
+        if(currentTotalDiff<selectedTotalDiff){
+            selectedTotalDiff = currentTotalDiff;
+            xorByte = x;
+        }
+        free(rawXoredString);
+        free(singleByteRawString);
+        free(characterCount);
+    }
     return xorByte;
 }

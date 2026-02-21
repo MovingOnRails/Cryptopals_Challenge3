@@ -14,7 +14,7 @@ int main(int argc, char* argv[]){
     uint8_t* rawStringToBreak = calloc(rawStringToBreakLength+1, sizeof(uint8_t));
     hexStringToRawString(hexStringToBreak, rawStringToBreak);
     
-    int xorByte = singleByteXOR_getMostProbableRawByte(hexStringToBreak);
+    int xorByte = singleByteXOR_getMostProbableRawByte_fromRaw(rawStringToBreak, rawStringToBreakLength);
     printf("xorByte: %i\n",xorByte);
     uint8_t* singleByteRawString = createSingleByteRawString(xorByte, rawStringToBreakLength);
     uint8_t* rawResultString = calloc((rawStringToBreakLength)+1, sizeof(uint8_t));
