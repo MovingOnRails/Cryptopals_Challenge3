@@ -15,7 +15,7 @@ int main(int argc, char* argv[]){
     hexStringToRawString(hexStringToBreak, rawStringToBreak);
     
     int xorByte = singleByteXOR_getMostProbableRawByte_fromRaw(rawStringToBreak, rawStringToBreakLength);
-    printf("xorByte: %i\n",xorByte);
+    printf("xorByte: %i char: %c\n",xorByte);
     uint8_t* singleByteRawString = createSingleByteRawString(xorByte, rawStringToBreakLength);
     uint8_t* rawResultString = calloc((rawStringToBreakLength)+1, sizeof(uint8_t));
     xorAgainstEncodedString_rawStrings(rawStringToBreak,singleByteRawString, rawResultString, rawStringToBreakLength);
