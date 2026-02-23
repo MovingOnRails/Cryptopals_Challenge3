@@ -142,6 +142,43 @@ double englishFrequency[256] = {
     [' ']=0.1918182
 };
 
+uint8_t singleByteXOR_getMostProbableRawByte_fromRaw(unsigned char enc[], int enc_len)
+{
+   int i = 0;
+   int key = 0;
+   uint8_t best_key = 0;
+   int best_score = -1;
+   
+   for (key = 0; key <= 255; ++key) {
+      int score = 0;
+      for (i = 0; i < enc_len; ++i) {
+         char c = enc[i] ^ (char)key;
+         int points = 0;
+         switch (tolower(c)) {
+            case 'e': ++points;
+            case 't': ++points;
+            case 'a': ++points;
+            case 'o': ++points;
+            case 'i': ++points;
+            case ' ': ++points;
+            case 's': ++points;
+            case 'h': ++points;
+            case 'r': ++points;
+            case 'd': ++points;
+            case 'l': ++points;
+            case 'u': ++points;
+               score += points;
+               break;
+         }
+      }
+      if (score > best_score) {
+         best_key = key;
+         best_score = score;
+      }
+   }
+   return best_key;
+}
+
 // https://reusablesec.blogspot.com/2009/05/character-frequency-analysis-info.html
 char singleByteXOR_getMostProbableRawByte_fromRaw_original(uint8_t* rawStringToBreak, int rawStringToBreakLength){
     
