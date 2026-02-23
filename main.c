@@ -143,7 +143,7 @@ double englishFrequency[256] = {
 };
 
 // https://reusablesec.blogspot.com/2009/05/character-frequency-analysis-info.html
-char singleByteXOR_getMostProbableRawByte_fromRaw(uint8_t* rawStringToBreak, int rawStringToBreakLength){
+char singleByteXOR_getMostProbableRawByte_fromRaw_original(uint8_t* rawStringToBreak, int rawStringToBreakLength){
     
     /*englishFrequency['a']=7.52766;
     englishFrequency['e']=7.0925;
