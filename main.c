@@ -145,7 +145,7 @@ double englishFrequency[256] = {
 // https://reusablesec.blogspot.com/2009/05/character-frequency-analysis-info.html
 char singleByteXOR_getMostProbableRawByte_fromRaw(uint8_t* rawStringToBreak, int rawStringToBreakLength){
     
-    englishFrequency['a']=7.52766;
+    /*englishFrequency['a']=7.52766;
     englishFrequency['e']=7.0925;
     englishFrequency['o']=5.17;
     englishFrequency['r']=4.96032;
@@ -243,7 +243,7 @@ char singleByteXOR_getMostProbableRawByte_fromRaw(uint8_t* rawStringToBreak, int
 
     for(int i=0;i<256;i++){
         englishFrequency[i] = englishFrequency[i]/100;
-    }
+    }*/
 
     double selectedTotalDiff = INFINITY;
     int xorByte = 0;
@@ -266,9 +266,9 @@ char singleByteXOR_getMostProbableRawByte_fromRaw(uint8_t* rawStringToBreak, int
         int* characterCount = calloc(MAX_BYTE_SYMBOLS, sizeof(int));
         for(int i =0;i<rawStringToBreakLength;i++){
             uint8_t character = rawXoredString[i];
-            /*if( character >= 'A' && character <= 'Z'){
+            if( character >= 'A' && character <= 'Z'){
                 character = tolower(character);
-            }*/
+            }
             characterCount[character]++;
         }
         /*// TODO
@@ -285,7 +285,7 @@ char singleByteXOR_getMostProbableRawByte_fromRaw(uint8_t* rawStringToBreak, int
             } else {
                 diff = fabs(observed - englishFrequency[i]);
             }
-            currentTotalDiff+=diff*diff;
+            currentTotalDiff+=diff;
         }
         if(currentTotalDiff<selectedTotalDiff){
             selectedTotalDiff = currentTotalDiff;
