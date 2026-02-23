@@ -285,7 +285,7 @@ char singleByteXOR_getMostProbableRawByte_fromRaw(uint8_t* rawStringToBreak, int
             } else {
                 diff = fabs(observed - englishFrequency[i]);
             }
-            currentTotalDiff+=diff;
+            currentTotalDiff+=diff*diff;
         }
         if(currentTotalDiff<selectedTotalDiff){
             selectedTotalDiff = currentTotalDiff;
