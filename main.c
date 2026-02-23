@@ -297,7 +297,6 @@ char singleByteXOR_getMostProbableRawByte_fromRaw(uint8_t* rawStringToBreak, int
     }
 
     free(decrypted);
-    //printf("Using chi squared\n");
     return bestByte;
 }
 
